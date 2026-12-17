@@ -193,7 +193,10 @@ jobs:
           [ "${{ inputs.volboost }}" = true ] && rel irum0320/VolumeBoostYT '*_iphoneos-arm64.deb' volboostyt.deb
           [ "${{ inputs.minimalnav }}" = true ] && rel TributeOne/MinimalNav '*-rootless.deb' minimalnav.deb
           [ "${{ inputs.iosgridview }}" = true ] && rel TributeOne/IOSGridView '*-rootless.deb' iosgridview.deb
-          gh release download nightly --repo "${{ github.repository }}" --pattern '*_iphoneos-arm64.deb' --output youmod.deb
+          if ! gh release download nightly --repo "${{ github.repository }}" --pattern '*_iphoneos-arm64.deb' --output youmod.deb; then
+            echo "Nightly YouMod release not found in ${{ github.repository }}; falling back to the upstream release"
+            gh release download --repo Tonwalter888/YouMod --pattern '*_iphoneos-arm64.deb' --output youmod.deb
+          fi          
           echo "YOUMOD_VERSION=$(dpkg-deb -f youmod.deb Version)" >> $GITHUB_ENV
           ls -l ${{ github.workspace }}/*.deb
 
